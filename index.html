@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#121212" />
+  <title>Mi Musicoteca</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Fondo oscuro cuando el menú móvil está abierto -->
+  <div id="menuOverlay" class="menu-overlay hidden"></div>
+
+  <div class="layout">
+    <!-- Barra lateral (fija en PC, menú desplegable en celular) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-logo">♪</div>
+          <span>Mi Musicoteca</span>
+        </div>
+        <button id="btnCerrarMenu" class="btn-icon-small mobile-only" type="button" aria-label="Cerrar menú">✕</button>
+      </div>
+
+      <nav class="nav-section">
+        <button class="nav-item active" data-folder="Todas" type="button">
+          <span>🏠</span> Inicio <span class="badge-count" id="countTodas">0</span>
+        </button>
+
+        <button class="nav-item" id="btnFavoritasToggle" data-folder="Favoritas" type="button">
+          <span>💚</span> Tus favoritas <span class="badge-count" id="countFav">0</span>
+        </button>
+      </nav>
+
+      <!-- Subcarpetas desplegables de favoritos -->
+      <div id="listaFavoritasGeneros" class="sub-nav hidden"></div>
+
+      <div class="sidebar-divider"></div>
+
+      <div class="library-header">
+        <span>CARPETAS / GÉNEROS</span>
+        <button id="btnNuevoGenero" class="btn-icon-small" title="Nuevo género" type="button">+</button>
+      </div>
+
+      <nav id="listaGeneros" class="nav-section genres-list"></nav>
+
+      <div class="sidebar-footer">
+        <button id="btnExportar" class="btn-ghost" title="Descargar respaldo" type="button">⬇ Respaldar (.json)</button>
+        <label class="btn-ghost file-label" title="Cargar respaldo">
+          ⬆ Importar (.json)
+          <input type="file" id="inputImportar" accept=".json" hidden />
+        </label>
+      </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="main-content" id="mainContent">
+      <header class="topbar">
+        <button id="btnAbrirMenu" class="btn-icon-menu mobile-only" type="button" aria-label="Abrir menú">
+          ☰
+        </button>
+
+        <div class="search-wrapper">
+          <span class="search-icon">🔍</span>
+          <input
+            type="search"
+            id="buscador"
+            autocomplete="off"
+            placeholder="Buscar canción, artista o género..."
+          />
+        </div>
+
+        <button id="btnAgregarCancion" class="btn-spotify" type="button">
+          <span class="desktop-only">+ Agregar canción</span>
+          <span class="mobile-only">+</span>
+        </button>
+      </header>
+
+      <section class="hero-header">
+        <h1 id="tituloVista">Todas tus canciones</h1>
+        <p id="subtituloVista">Toca una canción para abrirla en YouTube.</p>
+      </section>
+
+      <!-- Lista compacta estilo Spotify -->
+      <section id="listaCanciones" class="song-list"></section>
+
+      <div id="paginacion" class="load-more-wrap hidden">
+        <button id="btnCargarMas" class="btn-secondary" type="button">Cargar más canciones</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Barra inferior fija de acceso rápido -->
+  <footer class="bottom-bar" id="bottomBar">
+    <div class="now-playing">
+      <img id="barThumb" class="bar-thumb hidden" src="" alt="Portada" />
+      <div class="bar-info">
+        <div id="barTitle" class="bar-title">Selecciona una canción</div>
+        <div id="barArtist" class="bar-artist">Toca cualquier fila para reproducir en YouTube</div>
+      </div>
+    </div>
+    <a id="barOpenYt" class="btn-spotify btn-sm hidden" href="#" target="_blank" rel="noopener noreferrer">
+      Abrir ↗
+    </a>
+  </footer>
+
+  <!-- Modal para agregar o editar canción -->
+  <div id="modalCancion" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+    <div class="modal-content">
+      <div class="modal-header-row">
+        <h2 id="modalTitulo">Agregar canción</h2>
+        <span id="estadoBorrador" class="draft-pill hidden">Borrador guardado</span>
+      </div>
+      <form id="formCancion">
+        <label>
+          Título *
+          <input type="text" id="inputTitulo" required placeholder="Ej: Lamento Boliviano" />
+        </label>
+
+        <label>
+          Artista *
+          <input type="text" id="inputArtista" required placeholder="Ej: Enanitos Verdes" />
+        </label>
+
+        <label>
+          Género *
+          <select id="inputGenero" required></select>
+        </label>
+
+        <label>
+          Enlace de YouTube (opcional)
+          <input
+            type="url"
+            id="inputYoutube"
+            placeholder="https://www.youtube.com/watch?v=..."
+          />
+          <small>Puedes salirte a buscar el link en YouTube: lo que escribiste no se borrará.</small>
+        </label>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="inputFavorita" />
+          Marcar como favorita
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" id="btnDescartarBorrador" class="btn-ghost-danger">Limpiar</button>
+          <button type="button" id="btnCancelar" class="btn-secondary">Cerrar</button>
+          <button type="submit" class="btn-spotify">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal para editar nombre de carpeta/género -->
+  <div id="modalGenero" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalGeneroTitulo">
+    <div class="modal-content">
+      <h2 id="modalGeneroTitulo">Editar carpeta</h2>
+      <form id="formGenero">
+        <label>
+          Nombre de la carpeta *
+          <input type="text" id="inputNombreGenero" required placeholder="Ej: Rock en español" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="btnCancelarGenero" class="btn-secondary">Cancelar</button>
+          <button type="submit" class="btn-spotify">Guardar carpeta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
